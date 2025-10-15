@@ -1,0 +1,26 @@
+{
+  "name": "jquery-pdf-compare",
+  "version": "1.0.0",
+  "description": "A jQuery plugin to compare two PDF files side-by-side or stacked, with linked or independent scrolling.",
+  "main": "dist/jquery.pdfCompare.js",
+  "scripts": {
+    "build": "npm run build:js && npm run build:css",
+    "build:js": "terser src/jquery.pdfCompare.js -o dist/jquery.pdfCompare.min.js --compress --mangle && cp src/jquery.pdfCompare.js dist/jquery.pdfCompare.js",
+    "build:css": "cp src/pdfCompare.css dist/pdfCompare.css"
+  },
+  "keywords": [
+    "jquery-plugin",
+    "pdf",
+    "compare",
+    "viewer",
+    "diff"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "terser": "^5.30.3"
+  },
+  "dependencies": {
+    "jquery": ">=3.6.0"
+  }
+}

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>jQuery.pdfCompare - Basic Demo</title>
+    <link rel="stylesheet" href="../src/pdfCompare.css" />
+    <style>
+        body { font-family: sans-serif; background-color: #f0f0f0; padding: 1rem; }
+        #cmp { margin-bottom: 1rem; }
+        .api-controls button { margin-right: 5px; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <h1>jQuery.pdfCompare Demo</h1>
+    <div id="cmp"></div>
+
+    <h2>API Controls</h2>
+    <div class="api-controls">
+        <button onclick="toggleLayout()">Toggle Layout</button>
+        <button onclick="toggleLinked()">Toggle Linked Scroll</button>
+        <button onclick="swap()">Swap PDFs</button>
+        <button onclick="resetScroll()">Reset Scroll</button>
+        <button onclick="zoomIn()">Zoom In</button>
+        <button onclick="zoomOut()">Zoom Out</button>
+        <button onclick="updateLeft()">Update Left PDF (URL)</button>
+        <button onclick="updateRight()">Update Right PDF (Base64)</button>
+        <button onclick="destroy()">Destroy</button>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="../src/jquery.pdfCompare.js"></script>
+    <script>
+        // --- Dummy Data ---
+        // A short, valid base64 encoded PDF.
+        const pdf_base64_a = 'JVBERi0xLjcgCiXi48/TIAoxIDAgb2JqIAo8PCAKL1R5cGUgL0NhdGFsb2cgCi9QYWdlcyAyIDAgUiAKPj4gCmVuZG9iaiAKMiAwIG9iaiAKPDwgCi9UeXBlIC9QYWdlcyAKL0tpZHMgWzMgMCBSIF0gCi9Db3VudCAxIAovTWVkaWFCb3ggWzAgMCAzMDAgMTQwXSAKPj4gCmVuZG9iaiAKMyAwIG9iaiAKPDwgCi9UeXBlIC9QYWdlIAovUGFyZW50IDIgMCBSIAovUmVzb3VyY2VzIDw8IAovRm9udCA8PAgKL0YxIDQgMCBSIAo+PiAKPj4gCi9Db250ZW50cyA1IDAgUiAKPj4gCmVuZG9iaiAKNCAwIG9iaiAKPDwgCi9UeXBlIC9Gb250IAovU3VidHlwZSAvVHlwZTEgCi9CYXNlRm9udCAvVGltZXMtUm9tYW4gCj4+IAplbmRvYmogCjUgMCBvYmogCjw8IC9MZW5ndGggNTIgPj4gCnN0cmVhbSAKQkQgCjAuMSB3Ci9GMSAxMiBUZiAKQVQgCjEwIDgwIFRkIChQREZBIDEpIFRqCkVUCmVuZHN0cmVhbSAKZW5kb2JqIAp4cmVmCjAgNgowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMTUgMDAwMDAgbiAKMDAwMDAwMDY0IDAwMDAwIG4gCjAwMDAwMDAxNDIgMDAwMDAgbiAKMDAwMDAwMDI1MyAwMDAwMCBuIAowMDAwMDAwMzE4IDAwMDAwIG4gCnRyYWlsZXIgCjw8IAovU2l6ZSA2IAovUm9vdCAxIDAgUiAKPj4gCnN0YXJ0eHJlZgo0MTQKJSVFT0Yg';
+        const pdf_base64_b = 'JVBERi0xLjcgCiXi48/TIAoxIDAgb2JqIAo8PCAKL1R5cGUgL0NhdGFsb2cgCi9QYWdlcyAyIDAgUiAKPj4gCmVuZG9iaiAKMiAwIG9iaiAKPDwgCi9UeXBlIC9QYWdlcyAKL0tpZHMgWzMgMCBSIF0gCi9Db3VudCAxIAovTWVkaWFCb3ggWzAgMCAzMDAgMTQwXSAKPj4gCmVuZG9iaiAKMyAwIG9iaiAKPDwgCi9UeXBlIC9QYWdlIAovUGFyZW50IDIgMCBSIAovUmVzb3VyY2VzIDw8IAovRm9udCA8PAgKL0YxIDQgMCBSIAo+PiAKPj4gCi9Db250ZW50cyA1IDAgUiAKPj4gCmVuZG9iaiAKNCAwIG9iaiAKPDwgCi9UeXBlIC9Gb250IAovU3VidHlwZSAvVHlwZTEgCi9CYXNlRm9udCAvSGVsdmV0aWNhIAo+PiAKZW5kb2JqIAo1IDAgb2JqIAo8PCAvTGVuZ3RoIDU0ID4+IApzdHJlYW0gCkJECjAuMSB3Ci9GMSAxMiBUZiAKQlQgCjEwIDgwIFRkIChQREZBIDIgSEVSRSkgVGoKRVQKZW5kc3RyZWFtIAplbmRvYmogCnhyZWYKMCA2CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAxNSAwMDAwMCBuIAowMDAwMDAwMDY0IDAwMDAwIG4gCjAwMDAwMDAxNDIgMDAwMDAgbiAKMDAwMDAwMDI1NSAwMDAwMCBuIAowMDAwMDAwMzIzIDAwMDAwIG4gCnRyYWlsZXIgCjw8IAovU2l6ZSA2IAovUm9vdCAxIDAgUiAKPj4gCnN0YXJ0eHJlZgo0MTgKJSUvT0Yg';
+
+        // A public URL for a sample PDF
+        const pdf_url_a = '4877195.pdf';
+        const pdf_url_b = 'E7A84FB.pdf';
+
+        // --- Plugin Initialization ---
+        $(document).ready(function() {
+            $('#cmp').pdfCompare({
+                left:  { src: pdf_url_a, type: 'url' },
+                right: { src: pdf_url_b, type: 'url' },
+                linked: true,
+                layout: 'side-by-side',
+                onReady: () => console.log('Comparator is ready!'),
+                onError: (side, error) => console.error(`Error on ${side} side:`, error.message),
+                onUpdate: (side, payload) => console.log(`Updated ${side} with:`, payload),
+                onLinkToggle: (linked) => console.log('Linked scroll is now:', linked),
+                onLayoutChange: (layout) => console.log('Layout changed to:', layout),
+                onZoomChange: (scale) => console.log('Zoom changed to:', scale)
+            });
+        });
+
+        // --- API Control Functions ---
+        function toggleLayout() {
+            $('#cmp').pdfCompare('toggleLayout');
+        }
+        function toggleLinked() {
+            $('#cmp').pdfCompare('toggleLinked');
+        }
+        function swap() {
+            $('#cmp').pdfCompare('swap');
+        }
+        function resetScroll() {
+            $('#cmp').pdfCompare('resetScroll');
+        }
+        function zoomIn() {
+            $('#cmp').pdfCompare('zoomIn');
+        }
+        function zoomOut() {
+            $('#cmp').pdfCompare('zoomOut');
+        }
+        function updateLeft() {
+            console.log('Updating left PDF to a new URL...');
+            $('#cmp').pdfCompare('updateLeft', { src: pdf_url_b, type: 'url' });
+        }
+        function updateRight() {
+            console.log('Updating right PDF to a new Base64 source...');
+            $('#cmp').pdfCompare('updateRight', { src: pdf_base64_b, type: 'base64' });
+        }
+        function destroy() {
+            console.log('Destroying comparator instance.');
+            $('#cmp').pdfCompare('destroy');
+        }
+    </script>
+
+</body>
+</html>

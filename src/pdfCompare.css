@@ -1,0 +1,106 @@
+/* --- PDF Compare Base Styles --- */
+:root {
+    --fpdf-border-color: #ccc;
+    --fpdf-bg-color: #f8f9fa;
+    --fpdf-toolbar-height: 40px;
+    --fpdf-btn-color: #333;
+    --fpdf-btn-hover-bg: #e9ecef;
+    --fpdf-btn-active-bg: #d0d5db;
+}
+
+.fpdf-root {
+    border: 1px solid var(--fpdf-border-color);
+    overflow: hidden;
+}
+
+/* --- Toolbar --- */
+.fpdf-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 4px 8px;
+    background-color: var(--fpdf-bg-color);
+    border-bottom: 1px solid var(--fpdf-border-color);
+    min-height: var(--fpdf-toolbar-height);
+    box-sizing: border-box;
+}
+
+.fpdf-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    background-color: #fff;
+    color: var(--fpdf-btn-color);
+    text-decoration: none;
+    cursor: pointer;
+    font-family: sans-serif;
+    font-size: 12px;
+    transition: background-color 0.2s;
+}
+
+.fpdf-btn:hover {
+    background-color: var(--fpdf-btn-hover-bg);
+}
+
+.fpdf-btn.active {
+    background-color: var(--fpdf-btn-active-bg);
+    font-weight: bold;
+}
+
+.fpdf-btn .label {
+    margin: 0 4px;
+}
+
+/* --- Viewport & Panels --- */
+.fpdf-viewport {
+    position: relative;
+    background: #525659;
+}
+
+.fpdf-panels {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    box-sizing: border-box;
+}
+
+.fpdf-panel {
+    flex: 1 1 50%;
+    min-width: 0; /* Important for flexbox shrinking */
+}
+
+.fpdf-panel iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* --- Layout Modes --- */
+.fpdf-side-by-side {
+    flex-direction: row;
+}
+
+.fpdf-stacked {
+    flex-direction: column;
+}
+
+/* --- Scroll Modes --- */
+.fpdf-linked {
+    overflow: auto; /* Parent container scrolls */
+}
+
+.fpdf-linked .fpdf-panel {
+    overflow: hidden;
+}
+
+/* When not linked, individual panels scroll */
+.fpdf-viewport:not(.fpdf-linked) {
+    overflow: hidden;
+}
+.fpdf-viewport:not(.fpdf-linked) .fpdf-panel {
+    overflow: auto;
+}
